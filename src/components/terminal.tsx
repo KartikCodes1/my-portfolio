@@ -141,7 +141,7 @@ export function Terminal({ open, onClose }: { open: boolean; onClose: () => void
       ref={dialogRef}
       aria-label="Terminal"
       {...dialogProps}
-      className="m-auto h-[min(560px,calc(100dvh-4rem))] max-h-none w-[min(820px,calc(100vw-2rem))] max-w-none overflow-hidden rounded-xl border border-line-strong bg-bg p-0 font-mono text-[13px] leading-6 text-fg shadow-2xl shadow-black/60 transition-[opacity,scale] duration-150 ease-out-expo backdrop:bg-black/60 backdrop:backdrop-blur-[2px] starting:scale-[0.98] starting:opacity-0"
+      className="overlay-panel m-auto h-[min(560px,calc(100dvh-4rem))] max-h-none w-[min(820px,calc(100vw-2rem))] max-w-none overflow-hidden rounded-xl border border-line-strong bg-bg p-0 font-mono text-[13px] leading-6 text-fg shadow-2xl shadow-black/60"
     >
       <div className="flex h-full flex-col">
         <div className="flex h-10 shrink-0 items-center justify-between gap-4 border-b border-line pl-4">

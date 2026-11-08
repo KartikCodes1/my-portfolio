@@ -184,18 +184,37 @@ export function ApproachPipeline({ stages }: { stages: readonly Stage[] }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-line pt-6 md:col-span-5 md:col-start-1 md:row-start-2 md:self-end md:border-0 md:pt-0">
+        {/*
+          Stacked below sm, a row from sm. At the last stage the label grows by about
+          110px ("Back to {stage}"), which used to wrap this row and jump the panel height
+          on the one interaction that reaches it. Full-width rows cannot overflow at any
+          label length, and are a better touch target.
+        */}
+        <div className="grid grid-cols-1 gap-2 border-t border-line pt-6 sm:flex sm:flex-wrap md:col-span-5 md:col-start-1 md:row-start-2 md:self-end md:border-0 md:pt-0">
           <StepButton disabled={active === 0} onClick={() => step(active - 1)}>
-            <span aria-hidden>←</span> Previous
+            <span
+              aria-hidden
+              className="inline-block transition-transform duration-300 ease-out-expo group-hover:-translate-x-[3px] group-focus-visible:-translate-x-[3px]"
+            >
+              ←
+            </span>{" "}
+            Previous
           </StepButton>
           <StepButton onClick={() => step(isLast ? 0 : active + 1)}>
             {isLast ? (
               <>
+                {/* Not a directional arrow, so it is not nudged. */}
                 <span aria-hidden>↺</span> Back to {stages[0].name}
               </>
             ) : (
               <>
-                Next <span aria-hidden>→</span>
+                Next{" "}
+                <span
+                  aria-hidden
+                  className="inline-block transition-transform duration-300 ease-out-expo group-hover:translate-x-[3px] group-focus-visible:translate-x-[3px]"
+                >
+                  →
+                </span>
               </>
             )}
           </StepButton>
@@ -227,7 +246,9 @@ function StepButton({
       type="button"
       aria-disabled={disabled}
       onClick={disabled ? undefined : onClick}
-      className="inline-flex h-10 items-center gap-2 rounded-md border border-line-strong px-3 font-mono text-xs whitespace-nowrap text-muted transition-colors duration-200 ease-out-expo hover:border-muted hover:text-fg focus-visible:border-muted focus-visible:text-fg aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-line-strong aria-disabled:hover:text-muted aria-disabled:focus-visible:border-line-strong aria-disabled:focus-visible:text-muted"
+      // `aria-disabled:active:scale-100` is required: the button still receives pointer
+      // events (see the comment above), so it would otherwise squish on a press that does nothing.
+      className="group inline-flex h-10 items-center justify-center gap-2 rounded-md border border-line-strong px-3 font-mono text-xs whitespace-nowrap text-muted transition-[color,border-color,scale] duration-200 ease-out-expo hover:border-muted hover:text-fg focus-visible:border-muted focus-visible:text-fg active:scale-[0.97] aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:border-line-strong aria-disabled:hover:text-muted aria-disabled:focus-visible:border-line-strong aria-disabled:focus-visible:text-muted aria-disabled:active:scale-100"
     >
       {children}
     </button>

@@ -40,12 +40,22 @@ export function Header() {
   }, []);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 h-16 border-b transition-[background-color,border-color] duration-300 ease-out-expo ${
-        scrolled ? "border-line bg-bg/75 backdrop-blur-md" : "border-transparent"
-      }`}
-    >
-      <div className="shell flex h-full items-center justify-between gap-6">
+    <header className="fixed inset-x-0 top-0 z-50 h-16 border-b border-transparent">
+      {/*
+        The plate is its own layer so the blur cross-fades with the background instead of
+        snapping on in one frame: backdrop-filter was never in the transition's property
+        list. `-bottom-px` because `inset-0` resolves against the padding box and the header
+        keeps a 1px border, which would leave the bottom pixel transparent. A backdrop-filter
+        layer at opacity 0 is still composited by some browsers: a small constant cost on a
+        64px strip, and cheaper than interpolating the filter itself.
+      */}
+      <div
+        aria-hidden
+        className={`absolute inset-x-0 top-0 -bottom-px border-b bg-bg/75 backdrop-blur-md transition-opacity duration-300 ease-out-expo ${
+          scrolled ? "border-line opacity-100" : "border-transparent opacity-0"
+        }`}
+      />
+      <div className="shell relative z-10 flex h-full items-center justify-between gap-6">
         <a
           href={`${base}#top`}
           aria-label={`${profile.name}, back to top`}
@@ -101,7 +111,7 @@ export function Header() {
           aria-label="Open command menu"
           aria-haspopup="dialog"
           // The ::after widens the touch target to 44px without changing the 36px visual.
-          className="relative flex h-9 shrink-0 items-center gap-2.5 rounded-md border border-line px-2.5 text-muted transition-colors after:absolute after:inset-x-0 after:-inset-y-1 hover:border-line-strong hover:bg-surface hover:text-fg focus-visible:border-line-strong focus-visible:bg-surface focus-visible:text-fg"
+          className="relative flex h-9 shrink-0 items-center gap-2.5 rounded-md border border-line px-2.5 text-muted transition-[color,background-color,border-color,scale] after:absolute after:inset-x-0 after:-inset-y-1 hover:border-line-strong hover:bg-surface hover:text-fg focus-visible:border-line-strong focus-visible:bg-surface focus-visible:text-fg active:scale-[0.97]"
         >
           <span aria-hidden className="hidden items-center gap-2.5 md:flex">
             <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={1.5}>

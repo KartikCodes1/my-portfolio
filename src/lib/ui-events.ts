@@ -3,7 +3,7 @@
  * Uses window events instead of a React context, since these islands share no render tree.
  */
 
-export type UiEvent = "ui:palette-open" | "ui:terminal-open" | "ui:xray-toggle";
+export type UiEvent = "ui:palette-open" | "ui:terminal-open" | "ui:xray-toggle" | "ui:shortcut-palette";
 
 export const emit = (name: UiEvent) => window.dispatchEvent(new Event(name));
 

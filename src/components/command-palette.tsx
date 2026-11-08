@@ -200,7 +200,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       ref={dialogRef}
       aria-label="Command menu"
       {...dialogProps}
-      className="panel fixed top-[14vh] right-auto bottom-auto left-1/2 m-0 max-h-none w-[min(640px,calc(100vw-2rem))] max-w-none -translate-x-1/2 overflow-hidden p-0 text-fg shadow-2xl shadow-black/60 transition-[opacity,scale] duration-150 ease-out-expo backdrop:bg-black/60 backdrop:backdrop-blur-[2px] starting:scale-[0.98] starting:opacity-0"
+      className="overlay-panel panel fixed top-[14vh] right-auto bottom-auto left-1/2 m-0 max-h-none w-[min(640px,calc(100vw-2rem))] max-w-none -translate-x-1/2 overflow-hidden p-0 text-fg shadow-2xl shadow-black/60"
     >
       <div className="flex items-center border-b border-line pr-2">
         <input
@@ -225,7 +225,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           spellCheck={false}
           enterKeyHint="go"
           // 16px on mobile stops iOS from zooming on focus.
-          className="h-14 min-w-0 flex-1 bg-transparent px-4 text-base text-fg outline-none! placeholder:text-subtle sm:text-[15px]"
+          className="h-14 min-w-0 flex-1 bg-transparent px-4 text-base text-fg caret-accent outline-none! placeholder:text-subtle sm:text-[15px]"
         />
         <button
           type="button"
@@ -266,7 +266,14 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     selected ? "bg-surface-2 text-fg" : "text-muted"
                   }`}
                 >
-                  {selected && <span aria-hidden className="absolute inset-y-2.5 left-0 w-0.5 rounded-full bg-accent" />}
+                  {/* Always rendered: a node that mounts on selection cannot transition.
+                      The row colour still snaps, because arrow keys should not leave a trail. */}
+                  <span
+                    aria-hidden
+                    className={`absolute inset-y-2.5 left-0 w-0.5 origin-center rounded-full bg-accent transition-[opacity,scale] duration-150 ease-out-expo ${
+                      selected ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0"
+                    }`}
+                  />
                   <span aria-hidden className="w-4 shrink-0 text-center font-mono text-[11px] text-subtle">
                     {item.glyph}
                   </span>

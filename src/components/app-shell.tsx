@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { CommandPalette } from "@/components/command-palette";
 import { Terminal } from "@/components/terminal";
 import { TOAST_EVENT } from "@/lib/toast";
@@ -43,7 +43,11 @@ export function AppShell() {
       // Shortcuts always carry a modifier (WCAG 2.1.4), so they also work from inside the dialogs' inputs.
       if ((e.metaKey || e.ctrlKey) && !e.altKey && key === "k") {
         e.preventDefault();
-        if (!e.repeat) setPanel((p) => (p === "palette" ? null : "palette"));
+        if (!e.repeat) {
+          setPanel((p) => (p === "palette" ? null : "palette"));
+          // Lets the on-screen keycaps take the same travel as the real keys.
+          emit("ui:shortcut-palette");
+        }
         return;
       }
       // Ctrl on every platform: macOS reserves Cmd+` for switching windows.
@@ -100,17 +104,20 @@ export function AppShell() {
 
       {xray && <XrayOverlay />}
 
+      {/* The rail slides out of the x-ray bar's way rather than teleporting; 56px is the old delta. */}
       <div
         role="status"
         aria-live="polite"
-        className={`pointer-events-none fixed inset-x-0 z-[70] flex justify-center px-4 ${
-          xray ? "bottom-20" : "bottom-6"
+        className={`pointer-events-none fixed inset-x-0 bottom-6 z-[70] flex justify-center px-4 transition-transform duration-300 ease-out-expo ${
+          xray ? "-translate-y-14" : ""
         }`}
       >
         {toast && (
+          // The exit's delay is derived from TOAST_MS so it can't drift from the unmount timer.
           <p
             key={toast.id}
-            className="panel px-4 py-2.5 font-mono text-xs text-fg shadow-lg shadow-black/40 transition-[opacity,translate] duration-300 ease-out-expo starting:translate-y-2 starting:opacity-0"
+            style={{ "--toast-ms": `${TOAST_MS}ms` } as CSSProperties}
+            className="panel px-4 py-2.5 font-mono text-xs text-fg shadow-lg shadow-black/40 motion-safe:animate-[toast-in_260ms_var(--ease-out-expo)_both,toast-out_200ms_var(--ease-out-expo)_calc(var(--toast-ms)-200ms)_both]"
           >
             {toast.message}
           </p>
@@ -149,7 +156,7 @@ function XrayOverlay() {
 
       <div className="panel fixed bottom-4 left-4 z-[60] flex h-10 items-center overflow-hidden font-mono text-[11px] text-muted shadow-lg shadow-black/40">
         <p className="flex items-center gap-2 px-3">
-          <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+          <span aria-hidden className="size-1.5 rounded-full bg-accent animate-[pulse-dot_2.4s_ease-out_infinite]" />
           <span>
             x-ray · {columns}-col grid · <span className="tabular-nums">{viewport}</span>
           </span>

@@ -1,14 +1,20 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Project } from "@/content/projects";
 import { TraceDiagram } from "@/components/trace-diagram";
 
 const HASH_PREFIX = "#project-";
+/** How long a row reached by deep link holds the selected surface. */
+const TARGET_MS = 900;
 
 export function ProjectList({ projects }: { projects: Project[] }) {
   // The first case study starts open so its depth is visible with zero interaction.
   const [openIds, setOpenIds] = useState<string[]>(() => projects.slice(0, 1).map((p) => p.id));
+  // The row a palette or terminal jump just landed on, so the jump leaves a receipt
+  // even when that row was already open.
+  const [targeted, setTargeted] = useState<string | null>(null);
+  const targetTimer = useRef(0);
 
   const toggle = (id: string) =>
     setOpenIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
@@ -22,6 +28,10 @@ export function ProjectList({ projects }: { projects: Project[] }) {
       if (!projects.some((p) => p.id === id)) return;
 
       setOpenIds((ids) => (ids.includes(id) ? ids : [...ids, id]));
+      setTargeted(id);
+      clearTimeout(targetTimer.current);
+      targetTimer.current = window.setTimeout(() => setTargeted(null), TARGET_MS);
+
       const button = document.getElementById(`project-${id}-button`);
       if (!button) return;
       const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -34,17 +44,22 @@ export function ProjectList({ projects }: { projects: Project[] }) {
     const onHashChange = () => openFromHash(true);
     openFromHash(false);
     window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    return () => {
+      // A fast series of palette jumps must not strand a highlight.
+      clearTimeout(targetTimer.current);
+      window.removeEventListener("hashchange", onHashChange);
+    };
   }, [projects]);
 
   return (
-    <ol className="mt-16 border-b border-line md:mt-24">
+    <ol className="work-list mt-16 border-b border-line md:mt-24">
       {projects.map((project, i) => (
         <ProjectItem
           key={project.id}
           project={project}
           number={String(i + 1).padStart(2, "0")}
           open={openIds.includes(project.id)}
+          targeted={targeted === project.id}
           onToggle={() => toggle(project.id)}
         />
       ))}
@@ -56,11 +71,13 @@ function ProjectItem({
   project,
   number,
   open,
+  targeted,
   onToggle,
 }: {
   project: Project;
   number: string;
   open: boolean;
+  targeted: boolean;
   onToggle: () => void;
 }) {
   const id = `project-${project.id}`;
@@ -68,7 +85,26 @@ function ProjectItem({
   const describedBy = [`${id}-kicker`, project.draft && `${id}-draft`, `${id}-summary`].filter(Boolean).join(" ");
 
   return (
-    <li className="border-t border-line">
+    // The static surface is the confirmation; globals.css only animates its release,
+    // so a reduced-motion visitor still sees where the jump landed.
+    <li
+      data-targeted={targeted || undefined}
+      className="group/row relative border-t border-line data-targeted:bg-accent-soft"
+    >
+      {/*
+        One rail answers two questions: open (held) and pointed at (while hovered).
+        The negative offsets reproduce the button's gutter bleed so it sits exactly
+        where it always did, and `origin-top` on the panel's own duration makes
+        closing read as a single motion: the rail zips up as the panel folds.
+      */}
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute inset-y-0 left-[-0.75rem] w-0.5 origin-top bg-accent transition-transform duration-500 ease-out-expo md:left-[-1.5rem] ${
+          open
+            ? "scale-y-100"
+            : "scale-y-0 group-hover/row:scale-y-100 group-has-[:focus-visible]/row:scale-y-100"
+        }`}
+      />
       <h3>
         <button
           type="button"
@@ -80,13 +116,8 @@ function ProjectItem({
           onClick={onToggle}
           // Button bleeds into the gutter so the hover band and focus ring frame the row,
           // while its padding keeps the inner 12-col grid aligned with the section heading.
-          className="group relative -mx-3 grid w-[calc(100%+1.5rem)] cursor-pointer grid-cols-[1fr_auto] items-start gap-x-6 gap-y-4 px-3 py-7 text-left transition-colors duration-300 ease-out-expo hover:bg-surface/60 focus-visible:-outline-offset-2! focus-visible:bg-surface/60 md:-mx-6 md:w-[calc(100%+3rem)] md:grid-cols-12 md:gap-x-8 md:px-6 md:py-9"
+          className="group relative -mx-3 grid w-[calc(100%+1.5rem)] cursor-pointer grid-cols-[1fr_auto] items-start gap-x-6 gap-y-4 px-3 py-7 text-left transition-[background-color,scale] duration-300 ease-out-expo hover:bg-surface/60 focus-visible:-outline-offset-2! focus-visible:bg-surface/60 active:scale-[0.99] md:-mx-6 md:w-[calc(100%+3rem)] md:grid-cols-12 md:gap-x-8 md:px-6 md:py-9"
         >
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 w-0.5 origin-top scale-y-0 bg-accent transition-transform duration-500 ease-out-expo group-hover:scale-y-100 group-focus-visible:scale-y-100"
-          />
-
           <span className="col-start-1 row-start-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 self-center md:col-span-3 md:flex-col md:items-start md:gap-y-2 md:self-start md:pt-2">
             <span
               aria-hidden
@@ -135,8 +166,9 @@ function ProjectItem({
         role="region"
         aria-labelledby={`${id}-title`}
         inert={!open}
-        className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out-expo ${
-          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        // Closes faster than it opens: by then the reader has decided and nothing new is being read.
+        className={`grid transition-[grid-template-rows,opacity] ease-out-expo ${
+          open ? "grid-rows-[1fr] opacity-100 duration-500" : "grid-rows-[0fr] opacity-0 duration-300"
         }`}
       >
         {/* Bleeds into the gutter like the button so link focus rings aren't clipped by overflow-hidden. */}

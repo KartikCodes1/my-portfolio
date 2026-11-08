@@ -62,12 +62,15 @@ export function Footer() {
                     href={link.href}
                     target={link.external ? "_blank" : undefined}
                     rel={link.external ? "noreferrer" : undefined}
-                    className={`${linkClass} wrap-anywhere`}
+                    className={`${linkClass} group wrap-anywhere`}
                   >
                     {link.label}
                     {link.external && (
                       <>
-                        <span aria-hidden className="text-subtle">
+                        <span
+                          aria-hidden
+                          className="inline-block text-subtle transition-transform duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5"
+                        >
                           ↗
                         </span>
                         <span className="sr-only"> (opens in new tab)</span>
@@ -84,9 +87,17 @@ export function Footer() {
           <p>
             © {year} {profile.name}. All rights reserved.
           </p>
-          <Link href="/#top" className="inline-flex min-h-8 items-center gap-1.5 transition-colors duration-200 hover:text-fg focus-visible:text-fg">
+          <Link
+            href="/#top"
+            className="group inline-flex min-h-8 items-center gap-1.5 transition-colors duration-200 hover:text-fg focus-visible:text-fg"
+          >
             Back to top
-            <span aria-hidden>↑</span>
+            <span
+              aria-hidden
+              className="inline-block transition-transform duration-300 ease-out-expo group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5"
+            >
+              ↑
+            </span>
           </Link>
         </div>
       </div>

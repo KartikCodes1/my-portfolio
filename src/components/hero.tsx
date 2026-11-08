@@ -49,7 +49,8 @@ export function Hero() {
                   {headlineTail}
                   <span
                     aria-hidden
-                    className="ml-[0.06em] inline-block h-[0.8em] w-[0.08em] bg-accent animate-[blink_1.1s_steps(1)_infinite]"
+                    // Starts blinking after the headline has landed, so the line reads as typed and finished.
+                    className="ml-[0.06em] inline-block h-[0.8em] w-[0.08em] bg-accent animate-[blink_1.1s_steps(1)_infinite] motion-safe:[animation-delay:640ms]"
                   />
                 </span>
               </span>
@@ -62,7 +63,7 @@ export function Hero() {
             <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
                 href="#work"
-                className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink transition-colors duration-300 ease-out-expo hover:bg-accent/90"
+                className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink transition-[background-color,scale] duration-300 ease-out-expo hover:bg-accent/90 active:scale-[0.97]"
               >
                 View selected work
                 <svg
@@ -80,7 +81,7 @@ export function Hero() {
               </a>
               <a
                 href="#contact"
-                className="inline-flex h-11 items-center justify-center rounded-full border border-line-strong px-5 font-medium text-fg transition-colors duration-300 ease-out-expo hover:bg-surface-2 focus-visible:bg-surface-2"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-line-strong px-5 font-medium text-fg transition-[background-color,scale] duration-300 ease-out-expo hover:bg-surface-2 focus-visible:bg-surface-2 active:scale-[0.97]"
               >
                 Get in touch
               </a>

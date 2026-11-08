@@ -138,13 +138,12 @@ export function StackExplorer({
                               type="button"
                               aria-pressed={pressed}
                               onClick={(e) => select({ layer: l, tool: t }, e.currentTarget)}
-                              className={`inline-flex min-h-9 items-center gap-2 rounded-md border px-3 py-1.5 text-left font-sans text-sm transition-colors duration-150 ease-out-expo pointer-coarse:min-h-10 ${
+                              className={`inline-flex min-h-9 items-center gap-2 rounded-md border px-3 py-1.5 text-left font-sans text-sm transition-[color,background-color,border-color,box-shadow,scale] duration-150 ease-out-expo active:scale-[0.97] pointer-coarse:min-h-10 ${
                                 pressed
-                                  ? "border-accent/60 bg-accent-soft text-fg"
+                                  ? "border-accent/60 bg-accent-soft text-fg shadow-[inset_2px_0_0_var(--color-accent)]"
                                   : "border-line text-muted hover:border-line-strong hover:text-fg focus-visible:border-line-strong focus-visible:text-fg"
                               }`}
                             >
-                              {pressed && <span aria-hidden className="size-[5px] shrink-0 rounded-full bg-accent" />}
                               {tool.name}
                             </button>
                           </li>
@@ -186,13 +185,20 @@ function Inspector({
     <section aria-label="Tool inspector" className="panel overflow-hidden">
       <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3 font-mono text-xs">
         <span className="shrink-0 text-muted">inspector</span>
+        {/* Only the segment that changed reacts. `fg` to `subtle`, not accent: selecting a
+            chip already lights five accent surfaces, and a sixth turns the rule into a flash. */}
         <span className="min-w-0 truncate text-subtle" title={`stack/${layer.id}/${slug}`}>
-          stack/{layer.id}/{slug}
+          stack/{layer.id}/
+          <span key={`${layer.id}/${slug}`} className="motion-safe:animate-[value-settle_600ms_var(--ease-out-expo)_both]">
+            {slug}
+          </span>
         </span>
       </div>
 
       <div className="p-5 md:p-6">
-        <div key={`${layer.id}/${slug}`} className="motion-safe:animate-[reveal_350ms_var(--ease-out-expo)_both]">
+        {/* 6px, not the 24px `reveal`: on desktop this panel is sticky, so a visitor
+            clicking through chips watches it refresh, not arrive. */}
+        <div key={`${layer.id}/${slug}`} className="motion-safe:animate-[readout-in_200ms_var(--ease-out-expo)_both]">
           <p className="eyebrow">
             L{layerIndex + 1} <span aria-hidden>·</span> {layer.name}
           </p>

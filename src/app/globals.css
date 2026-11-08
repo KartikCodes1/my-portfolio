@@ -60,6 +60,11 @@
     outline-offset: 3px;
   }
 
+  /* A keycap drawn with 2px of bottom border should take that travel when pressed. */
+  :where(button:active) kbd {
+    translate: 0 1px;
+  }
+
   /* Keyboard hint, e.g. <kbd>⌘K</kbd>. */
   kbd {
     font-family: var(--font-mono);
@@ -134,6 +139,7 @@
   border-radius: 0.75rem;
 }
 
+
 /* Rendering */
 
 /*
@@ -152,26 +158,31 @@ main > section:not(:first-child) {
   contain-intrinsic-size: auto var(--estimated-height, 1500px);
 }
 
+/*
+ * Measured at 390 / 768 / 1024 with every section forced to render first: a section
+ * that content-visibility has skipped reports its estimate back, not its real height,
+ * so measuring without scrolling the page just reads these numbers out again.
+ */
 #work { --estimated-height: 3110px; }
-#approach { --estimated-height: 1360px; }
-#stack { --estimated-height: 2280px; }
-#about { --estimated-height: 1630px; }
+#approach { --estimated-height: 1410px; }
+#stack { --estimated-height: 2350px; }
+#about { --estimated-height: 1600px; }
 #contact { --estimated-height: 1720px; }
 
 @media (width >= 48rem) {
-  #work { --estimated-height: 2750px; }
+  #work { --estimated-height: 2780px; }
   #approach { --estimated-height: 1000px; }
-  #stack { --estimated-height: 1650px; }
-  #about { --estimated-height: 1350px; }
+  #stack { --estimated-height: 1680px; }
+  #about { --estimated-height: 1370px; }
   #contact { --estimated-height: 1450px; }
 }
 
 @media (width >= 64rem) {
-  #work { --estimated-height: 2380px; }
-  #approach { --estimated-height: 880px; }
-  #stack { --estimated-height: 1230px; }
-  #about { --estimated-height: 930px; }
-  #contact { --estimated-height: 1260px; }
+  #work { --estimated-height: 2400px; }
+  #approach { --estimated-height: 890px; }
+  #stack { --estimated-height: 1300px; }
+  #about { --estimated-height: 1000px; }
+  #contact { --estimated-height: 1230px; }
 }
 
 /* Motion */
@@ -217,13 +228,187 @@ main > section:not(:first-child) {
   }
 }
 
+/* Toast. The exit's `from` is the resting state, so its backwards fill during
+   the dwell is a no-op and the toast simply sits there until it leaves. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    translate: none;
+  }
+  to {
+    opacity: 0;
+    translate: 0 0.375rem;
+  }
+}
+
+/* A case study opened from the palette or the terminal holds the selected
+   surface for a beat, so a deliberate jump lands somewhere visible. */
+@keyframes row-target {
+  from {
+    background-color: var(--color-accent-soft);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+/* Contact form in flight: the header's existing hairline goes live. */
+@keyframes request-sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 400% 0;
+  }
+}
+
+/* The check draws itself, so a second copy is visibly a second copy.
+   `pathLength="1"` makes the dash values independent of the path's geometry. */
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The on-screen keycap takes the same 1px of travel its bottom border implies. */
+@keyframes keycap-press {
+  0%,
+  100% {
+    translate: none;
+  }
+  40% {
+    translate: 0 1px;
+  }
+}
+
+/* Stack inspector: a value that refreshed, not a panel that arrived. */
+@keyframes readout-in {
+  from {
+    opacity: 0;
+    translate: 0 0.375rem;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes value-settle {
+  from {
+    color: var(--color-fg);
+  }
+  to {
+    color: var(--color-subtle);
+  }
+}
+
+/*
+ * Delays matter as much as durations: a zeroed duration on a delayed animation
+ * still waits out its delay. `::backdrop` is listed because the dialogs fade theirs.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  *::backdrop {
+    animation-delay: 0ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Form fields */
+
+/*
+ * Keyboard focus promotes the label with its control, so the two read as one unit.
+ * `:focus-visible`, so a mouse click doesn't flash it. Not an `@utility`: a custom
+ * utility whose body is only nested rules emits nothing. Unlayered, so it beats
+ * `eyebrow`'s colour, which these labels also carry.
+ */
+.field label,
+.field legend {
+  transition: color 150ms linear;
+}
+
+.field:has(:focus-visible) label,
+.field:has(:focus-visible) legend {
+  color: var(--color-fg);
+}
+
+/* Overlay panels (command palette, terminal) */
+
+/*
+ * Unlayered so Tailwind utilities can't win. `allow-discrete` is what lets a
+ * dialog animate on the way out as well as in: `display` and `overlay` flip at
+ * the end of the transition instead of the first frame.
+ */
+.overlay-panel {
+  transition-property: opacity, scale, display, overlay;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out-expo);
+  transition-behavior: allow-discrete;
+}
+
+.overlay-panel::backdrop {
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(2px);
+  opacity: 1;
+  transition-property: opacity, display, overlay;
+  transition-duration: 140ms;
+  transition-timing-function: var(--ease-out-expo);
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  .overlay-panel {
+    opacity: 0;
+    scale: 0.98;
+  }
+  .overlay-panel::backdrop {
+    opacity: 0;
+  }
+}
+
+/*
+ * `overlay` keeps a closing panel in the top layer while it fades. Without it the
+ * panel drops behind the header mid-fade, so browsers that support
+ * `allow-discrete` but not `overlay` keep the instant close they have today.
+ */
+@supports (overlay: auto) {
+  .overlay-panel:not([open]) {
+    opacity: 0;
+    scale: 0.98;
+    pointer-events: none;
+  }
+  .overlay-panel:not([open])::backdrop {
+    opacity: 0;
+  }
+}
+
+/*
+ * A row reached by deep link holds the selected surface, then releases it. The
+ * static colour is applied by the utility on the element, so reduced motion
+ * still gets the confirmation; only the release is animated.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .work-list li[data-targeted] {
+    animation: row-target 900ms var(--ease-out-expo) both;
   }
 }
 

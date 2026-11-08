@@ -190,6 +190,27 @@ export function HeroField() {
       pointerActive = false;
     };
 
+    /*
+     * Keyboard parity: tabbing through the hero glides the field to the focused
+     * control, so it answers attention however attention arrives. The section
+     * itself carries tabIndex={-1} and takes programmatic focus from
+     * goToSection("top"), so it is excluded; `:focus-visible` keeps a plain mouse
+     * click from fighting the pointer position.
+     */
+    const onFocusIn = (event: FocusEvent) => {
+      if (still.matches) return;
+      const el = event.target;
+      if (!(el instanceof HTMLElement) || el === section || !el.matches(":focus-visible")) return;
+      const rect = el.getBoundingClientRect();
+      pointerX = rect.left + rect.width / 2;
+      pointerY = rect.top + rect.height / 2;
+      pointerActive = true;
+      settled = false;
+    };
+    const onFocusOut = () => {
+      pointerActive = false;
+    };
+
     const resizeObserver = new ResizeObserver(() => {
       layout();
       // Resizing clears the canvas; repaint now so there is no blank frame.
@@ -212,6 +233,8 @@ export function HeroField() {
     section.addEventListener("pointermove", onPointer, { passive: true });
     section.addEventListener("pointerdown", onPointer, { passive: true });
     section.addEventListener("pointerleave", onPointerLeave);
+    section.addEventListener("focusin", onFocusIn);
+    section.addEventListener("focusout", onFocusOut);
     document.addEventListener("visibilitychange", sync);
     still.addEventListener("change", sync);
 
@@ -224,6 +247,8 @@ export function HeroField() {
       section.removeEventListener("pointermove", onPointer);
       section.removeEventListener("pointerdown", onPointer);
       section.removeEventListener("pointerleave", onPointerLeave);
+      section.removeEventListener("focusin", onFocusIn);
+      section.removeEventListener("focusout", onFocusOut);
       document.removeEventListener("visibilitychange", sync);
       still.removeEventListener("change", sync);
     };

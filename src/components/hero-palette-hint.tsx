@@ -13,7 +13,7 @@ export function HeroPaletteHint() {
       type="button"
       onClick={() => emit("ui:palette-open")}
       aria-keyshortcuts={apple ? "Meta+K" : "Control+K"}
-      className="hidden h-11 items-center gap-2 rounded-full px-3 text-sm text-subtle transition-colors duration-300 ease-out-expo hover:text-fg focus-visible:text-fg md:inline-flex"
+      className="hidden h-11 items-center gap-2 rounded-full px-3 text-sm text-subtle transition-[color,scale] duration-300 ease-out-expo hover:text-fg focus-visible:text-fg active:scale-[0.97] md:inline-flex"
     >
       or press
       <PaletteKeys />
