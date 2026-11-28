@@ -184,11 +184,11 @@ function ProjectItem({
 
               <div className="grid gap-12 md:grid-cols-9 md:gap-8">
                 <div className="md:col-span-4">
-                  <h4 className="eyebrow">The problem</h4>
+                  <h4 className="eyebrow normal-case tracking-normal">The problem</h4>
                   <p className="mt-5 text-[15px] leading-relaxed text-pretty text-muted">{project.problem}</p>
                 </div>
                 <div className="md:col-span-5">
-                  <h4 className="eyebrow">What I did</h4>
+                  <h4 className="eyebrow normal-case tracking-normal">What I did</h4>
                   <ul className="mt-5 space-y-3">
                     {project.contribution.map((item) => (
                       <li key={item} className="flex gap-3 text-[15px] leading-relaxed text-fg/90">
@@ -202,7 +202,7 @@ function ProjectItem({
 
               {project.decisions.length > 0 && (
                 <div>
-                  <h4 className="eyebrow">Decisions that mattered</h4>
+                  <h4 className="eyebrow normal-case tracking-normal">Decisions that mattered</h4>
                   <ol className="mt-5 grid gap-3 lg:grid-cols-3">
                     {project.decisions.map((d, i) => (
                       <li key={d.decision} className="panel p-5">
@@ -266,9 +266,19 @@ function ProjectMeta({ project }: { project: Project }) {
                     className="inline-flex min-h-10 items-center gap-1 text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-300 hover:decoration-fg focus-visible:decoration-fg"
                   >
                     {link.label}
-                    <span aria-hidden className="text-subtle">
-                      ↗
-                    </span>
+                    {/* Same 16px / 1.5 stroke vocabulary as the rest of the site. */}
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="size-3.5 shrink-0 text-subtle"
+                    >
+                      <path d="M5.5 10.5 10.5 5.5M6 5.5h4.5V10" />
+                    </svg>
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 </li>

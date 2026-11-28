@@ -58,7 +58,7 @@ export function StackExplorer({
 
   return (
     <div className="mt-16 md:mt-24">
-      <div className="eyebrow mb-5 flex items-center justify-between gap-4">
+      <div className="eyebrow mb-5 flex items-center justify-between gap-4 normal-case tracking-normal">
         <p>
           {layers.length} layers <span aria-hidden>·</span>
           <span className="sr-only">,</span> {toolCount} tools

@@ -99,9 +99,12 @@ export function Hero() {
         <div className="shell eyebrow flex h-14 items-center justify-between">
           <span className="flex items-center gap-3">
             {/* Reuses the global `reveal` keyframes in reverse: a short segment drips down and fades.
-                Under reduced motion the animation collapses and the segment rests at the top. */}
+                Four runs, not infinite: it is a hint, and the hero is excluded from
+                content-visibility, so an endless loop would keep animating off-screen long
+                after anyone needed the hint. It then rests at the top, which is also where
+                reduced motion leaves it. */}
             <span className="relative h-6 w-px overflow-hidden bg-line">
-              <span className="absolute inset-x-0 top-0 h-2 bg-muted animate-[reveal_2.4s_ease-in-out_infinite_reverse]" />
+              <span className="absolute inset-x-0 top-0 h-2 bg-muted animate-[reveal_2.4s_ease-in-out_4_reverse]" />
             </span>
             scroll
           </span>

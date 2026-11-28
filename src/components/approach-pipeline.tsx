@@ -65,8 +65,11 @@ export function ApproachPipeline({ stages }: { stages: readonly Stage[] }) {
         {/* Dotted continuation from the last node to the loop glyph. */}
         <div aria-hidden className="absolute top-3 right-0 left-[90%] hidden h-3.5 items-center md:flex">
           <span className="h-0 flex-1 border-t-2 border-dotted border-line-strong" />
-          <span title={`Loops back to ${stages[0].name}`} className="pl-2 font-mono text-sm leading-none text-subtle">
-            ↺
+          <span title={`Loops back to ${stages[0].name}`} className="pl-2 text-subtle">
+            <Glyph>
+              <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" />
+              <path d="M13.5 2.5V6H10" />
+            </Glyph>
           </span>
         </div>
 
@@ -150,7 +153,11 @@ export function ApproachPipeline({ stages }: { stages: readonly Stage[] }) {
 
         <div key={`${stage.id}-detail`} className={`flex flex-col gap-6 md:col-span-7 md:col-start-6 md:row-span-2 md:row-start-1 ${ENTER}`}>
           <div>
-            <h4 className="eyebrow">What I do</h4>
+            {/* A whole phrase reads slower in caps than a short token does, so the
+                sentence-like panel headings keep the mono label's size and colour but
+                drop the uppercase and the tracking. Short tokens like Role, Stack and
+                Period stay as they are. */}
+            <h4 className="eyebrow normal-case tracking-normal">What I do</h4>
             <ul className="mt-4 space-y-3">
               {stage.doing.map((item) => (
                 <li key={item} className="flex gap-3 text-[15px] leading-6 text-fg/90">
@@ -162,7 +169,7 @@ export function ApproachPipeline({ stages }: { stages: readonly Stage[] }) {
           </div>
 
           <div className="border-t border-line pt-6">
-            <h4 className="eyebrow">What you get</h4>
+            <h4 className="eyebrow normal-case tracking-normal">What you get</h4>
             <ul className="mt-4 flex flex-wrap gap-2">
               {stage.output.map((item) => (
                 <li
@@ -177,7 +184,7 @@ export function ApproachPipeline({ stages }: { stages: readonly Stage[] }) {
           </div>
 
           <div className="border-t border-line pt-6">
-            <h4 className="eyebrow">The question I keep asking</h4>
+            <h4 className="eyebrow normal-case tracking-normal">The question I keep asking</h4>
             <blockquote className="mt-4 border-l-2 border-line-strong pl-5 text-xl leading-snug text-pretty text-fg">
               <p>&ldquo;{stage.question}&rdquo;</p>
             </blockquote>
@@ -192,29 +199,27 @@ export function ApproachPipeline({ stages }: { stages: readonly Stage[] }) {
         */}
         <div className="grid grid-cols-1 gap-2 border-t border-line pt-6 sm:flex sm:flex-wrap md:col-span-5 md:col-start-1 md:row-start-2 md:self-end md:border-0 md:pt-0">
           <StepButton disabled={active === 0} onClick={() => step(active - 1)}>
-            <span
-              aria-hidden
-              className="inline-block transition-transform duration-300 ease-out-expo group-hover:-translate-x-[3px] group-focus-visible:-translate-x-[3px]"
-            >
-              ←
-            </span>{" "}
+            <Glyph className="group-hover:-translate-x-[3px] group-focus-visible:-translate-x-[3px]">
+              <path d="M13 8H3M7 4 3 8l4 4" />
+            </Glyph>
             Previous
           </StepButton>
           <StepButton onClick={() => step(isLast ? 0 : active + 1)}>
             {isLast ? (
               <>
                 {/* Not a directional arrow, so it is not nudged. */}
-                <span aria-hidden>↺</span> Back to {stages[0].name}
+                <Glyph>
+                  <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" />
+                  <path d="M13.5 2.5V6H10" />
+                </Glyph>
+                Back to {stages[0].name}
               </>
             ) : (
               <>
-                Next{" "}
-                <span
-                  aria-hidden
-                  className="inline-block transition-transform duration-300 ease-out-expo group-hover:translate-x-[3px] group-focus-visible:translate-x-[3px]"
-                >
-                  →
-                </span>
+                Next
+                <Glyph className="group-hover:translate-x-[3px] group-focus-visible:translate-x-[3px]">
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </Glyph>
               </>
             )}
           </StepButton>
@@ -252,6 +257,28 @@ function StepButton({
     >
       {children}
     </button>
+  );
+}
+
+/**
+ * One icon vocabulary: 16px box, 1.5 stroke, inherits the text colour. Replaces the
+ * typographic arrows, which rendered at the font's weight and so read lighter than the
+ * SVG icons beside them.
+ */
+function Glyph({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`size-4 shrink-0 transition-transform duration-300 ease-out-expo ${className}`}
+    >
+      {children}
+    </svg>
   );
 }
 

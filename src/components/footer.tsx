@@ -1,9 +1,28 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { links, profile, sections } from "@/content/site";
 import { displayUrl } from "@/lib/format";
 
 const linkClass =
   "inline-flex min-h-8 items-center gap-1.5 text-sm text-muted transition-colors duration-200 hover:text-fg focus-visible:text-fg";
+
+/** 16px box, 1.5 stroke, inherits the text colour. Same vocabulary as the rest of the site. */
+function Glyph({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`size-3.5 shrink-0 transition-transform duration-300 ease-out-expo ${className}`}
+    >
+      {children}
+    </svg>
+  );
+}
 
 export function Footer() {
   // Evaluated at prerender, so the year updates on the next build or deploy.
@@ -67,12 +86,9 @@ export function Footer() {
                     {link.label}
                     {link.external && (
                       <>
-                        <span
-                          aria-hidden
-                          className="inline-block text-subtle transition-transform duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5"
-                        >
-                          ↗
-                        </span>
+                        <Glyph className="text-subtle group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5">
+                          <path d="M5.5 10.5 10.5 5.5M6 5.5h4.5V10" />
+                        </Glyph>
                         <span className="sr-only"> (opens in new tab)</span>
                       </>
                     )}
@@ -92,12 +108,9 @@ export function Footer() {
             className="group inline-flex min-h-8 items-center gap-1.5 transition-colors duration-200 hover:text-fg focus-visible:text-fg"
           >
             Back to top
-            <span
-              aria-hidden
-              className="inline-block transition-transform duration-300 ease-out-expo group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5"
-            >
-              ↑
-            </span>
+            <Glyph className="group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5">
+              <path d="M8 13V3M4 7l4-4 4 4" />
+            </Glyph>
           </Link>
         </div>
       </div>
